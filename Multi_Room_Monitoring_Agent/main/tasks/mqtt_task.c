@@ -93,6 +93,7 @@ static void wifi_init_once(void)
     };
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wcfg));
+    esp_wifi_set_ps(WIFI_PS_NONE);
 
     s_wifi_initialised = true;
     ESP_LOGI(TAG, "WiFi driver initialised");
@@ -107,7 +108,7 @@ static bool wifi_connect(void)
     EventBits_t bits = xEventGroupWaitBits(s_wifi_eg,
                                            WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
                                            pdFALSE, pdFALSE,
-                                           pdMS_TO_TICKS(10000));
+                                           pdMS_TO_TICKS(20000));
     if (bits & WIFI_CONNECTED_BIT) {
         ESP_LOGI(TAG, "WiFi connected");
         return true;

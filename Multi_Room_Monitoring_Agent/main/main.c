@@ -22,6 +22,7 @@
 #include "driver/sdspi_host.h"
 #include "st7735.h"
 #include "shared_data.h"
+#include "esp_pm.h"
 
 /* ── Task includes ───────────────────────────────────────────────────── */
 #include "tasks/sensor_task.h"
@@ -207,6 +208,19 @@ void app_main(void)
     adc_init();
     sd_init();
     tft_init();
+
+    /* Enable automatic light sleep */
+    esp_pm_config_t pm_cfg = {
+        .max_freq_mhz       = 160,
+        .min_freq_mhz       = 10,
+        .light_sleep_enable = true,
+    };
+    esp_err_t pm_err = esp_pm_configure(&pm_cfg);
+    if (pm_err == ESP_OK) {
+        ESP_LOGI(TAG, "Power management enabled");
+    } else {
+        ESP_LOGW(TAG, "Power management unavailable (0x%x)", pm_err);
+    }
 
     /* Spawn tasks */
     xTaskCreate(sensor_task,  "sensor",  4096, NULL, 3, NULL);
